@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>详细说明</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0f1531;
+      color: #dbe5ff;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      margin: 10px 0 6px;
+      color: #edf2ff;
+    }
+    p {
+      margin: 6px 0;
+    }
+    ul, ol {
+      margin: 6px 0;
+      padding-left: 20px;
+    }
+    code {
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #1a2450;
+      color: #d8e6ff;
+    }
+    strong {
+      color: #f0f4ff;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #354178;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="content"></div>
+
+  <script id="mdSource" type="text/plain">
+### **这 30 种缓动曲线本质上不是“30 个互不相关的发明”，而是按 10 类运动感觉拆分成 `In / Out / InOut` 三种时间方向变体；它们的由来主要来自真实世界运动直觉、动画设计经验，以及便于实现的数学函数族。实际使用时，关键不是死记名字，而是根据“进入、离开、往返、强调、弹性、反馈感”来选。**
+
+看你当前打开的这个页面，它把缓动函数分成了 10 个家族：Sine、Quad、Cubic、Quart、Quint、Expo、Circ、Back、Elastic、Bounce；每个家族又有 `easeIn`、`easeOut`、`easeInOut` 三种形式，所以一共就是 30 种。页面本身也强调了一个核心思想：现实中的物体几乎不会突然启动、突然停止，也很少全程匀速，所以动画需要“速度变化曲线”来模拟更自然的运动。
+
+### **先理解这三种后缀是什么意思**
+
+`easeIn` 的意思是“慢进快出”或者更准确地说“起步保守，后程加速”。它适合对象从静止开始、逐渐进入动作状态。
+
+`easeOut` 则相反，是“快进慢出”，也就是一开始动作明显，快结束时逐渐刹车。这是界面动画里最常用的一类，因为很多元素是“到位”给人看见的，临近终点时减速最自然。
+
+`easeInOut` 是前半段加速、后半段减速，适合从一个状态移动到另一个状态的完整过渡，尤其适合位移、缩放这类有明显起点和终点的动画。
+
+### **这些缓动曲线的“由来”是什么**
+
+它们的来源大致有三层。
+
+第一层是对现实运动的抽象。比如正弦、圆形、指数这些曲线，都能模拟“渐入”“渐停”“冲刺”“逼近终点”这类人眼熟悉的节奏感；Back、Elastic、Bounce 则更像对“惯性过冲”“弹簧回拉”“落地反弹”的拟物化表达。
+
+第二层是动画行业的经验沉淀。无论是传统动画还是后来的网页/UI 动画，设计师都发现某些速度变化更“顺眼”，于是慢慢形成固定命名和常用模式。Robert Penner 的 easing equations 对这套命名体系影响很大，后来被 CSS、JS 动画库、设计工具广泛继承，所以你今天看到的这些名字非常统一。
+
+第三层是数学和工程实现的便利性。这些函数都能把输入限制在 0 到 1，再输出 0 到 1，特别适合动画进度映射。也就是说，动画系统只要知道“现在进度 40%”，就能通过函数算出“此刻应该走到哪里”。
+
+---
+
+### **1. Sine 家族：最柔和、最自然的基础缓动**
+
+Sine 来自正弦/余弦曲线的一部分。它的特点是变化非常平滑，没有明显的机械感，也不会过于夸张。
+
+`easeInSine` 常用于元素轻柔地开始出现，比如淡入、轻微上浮、卡片开始展开。  
+`easeOutSine` 常用于元素优雅地停下，比如弹窗落位、按钮位移结束。  
+`easeInOutSine` 适合那些希望“几乎感觉不到加速度变化”的过渡，比如标签切换、轻量滚动联动、低存在感的界面移动。
+
+如果你想要“自然，但不要太戏剧化”，Sine 往往是非常安全的选择。
+
+### **2. Quad 家族：轻快明确，最常见的 UI 入门缓动**
+
+Quad 来自二次函数，曲率比 Sine 更直接，动势更清晰。它比 Sine 稍微“利落”一点，但还不生硬。
+
+`easeInQuad` 适合小元素起步，比如图标进入、提示气泡开始移动。  
+`easeOutQuad` 非常适合按钮反馈、面板收尾、数字卡片滑入停止。  
+`easeInOutQuad` 常用于通用位移动画，是很多界面里“默认顺手”的缓动类型。
+
+如果你想做一个“有节奏、反应快、但不夸张”的产品界面，Quad 很常用。
+
+### **3. Cubic 家族：比 Quad 更顺滑，也更有设计感**
+
+Cubic 来自三次函数。它比 Quad 有更明显的“前后层次”，因此常被认为更成熟、更高级一点。
+
+`easeInCubic` 适合需要蓄势感的开场动作，比如抽屉刚开始拉出、侧边栏开始显现。  
+`easeOutCubic` 是 UI 设计里非常常见的一种结束缓动，尤其适合卡片、模态框、Toast、菜单落位。  
+`easeInOutCubic` 则适合较完整的状态切换，例如页面局部转场、组件展开收起、轮播位移。
+
+很多现代产品会把 Cubic 或接近 Cubic 的贝塞尔曲线当成默认动画风格，因为它兼顾自然和力量感。
+
+### **4. Quart 家族：更强烈的加减速，更适合强调**
+
+Quart 是四次函数，节奏比 Cubic 更强。动画的前后反差更明显，因此更“有态度”。
+
+`easeInQuart` 适合很快进入状态的前冲感，比如物体迅速被吸入、内容加速离场。  
+`easeOutQuart` 适合目标明确的收尾，比如一个面板迅速出现但稳稳停住。  
+`easeInOutQuart` 则适合你想让用户明确感知“动画发生了”，但又不想用夸张拟物效果的场景。
+
+它常见于需要更强交互感的产品，比如创意类网页、展示型网站、视觉导向较强的应用。
+
+### **5. Quint 家族：非常强的动势，戏剧感更明显**
+
+Quint 是五次函数，比 Quart 还更极端。它非常适合强调速度变化，但如果滥用会显得用力过猛。
+
+`easeInQuint` 适合内容快速冲出、强烈进入加速。  
+`easeOutQuint` 适合明显的“冲过来然后刹住”的落位。  
+`easeInOutQuint` 适合强调转场、英雄区动画、展示型动效。
+
+在普通后台、工具型产品里它不一定常用，但在营销页、启动页、叙事动画里会很有表现力。
+
+---
+
+### **6. Expo 家族：接近爆发式的速度变化，强烈但要克制**
+
+Expo 来自指数函数。它最大的特点是“前后速度差特别大”。因此它给人的感觉不是“自然日常”，而是“极快、极猛、极有冲击力”。
+
+`easeInExpo` 适合对象像被突然吸走一样快速加速离开。  
+`easeOutExpo` 适合对象像突然冲出来后迅速贴近终点。  
+`easeInOutExpo` 适合非常戏剧化的转场，比如全屏切换、大块内容登场、科技感页面动画。
+
+Expo 不适合高频、小组件、日常按钮反馈，因为它太激烈，容易让界面显得浮躁。它更适合低频、强表现型场景。
+
+### **7. Circ 家族：像沿圆弧惯性运动，平滑且带物理感**
+
+Circ 来自圆形方程的一部分。它看起来像物体沿弧线运动时的速度变化，有一种“受约束的惯性”感。
+
+`easeInCirc` 给人一种起步时被束缚、随后快速滑开的感觉。  
+`easeOutCirc` 常让动作结束得很自然，像滑行后慢慢贴合终点。  
+`easeInOutCirc` 很适合模拟更具空间感的移动，比如面板切换、相册滑动、较大元素的转场。
+
+它不像 Sine 那么温柔，也不像 Expo 那么强烈，属于比较“有物理味道”的中间路线。
+
+---
+
+### **8. Back 家族：先反方向轻微回拉，再朝目标运动**
+
+Back 的由来很直观，它模拟的是“蓄力”与“过冲”。开始前先轻轻往反方向拉一下，或者到终点前略微超出，再回到最终位置。这种动作非常像手势和机械部件的惯性表现。
+
+`easeInBack` 常用于起步前先缩一下、退一下，再冲出去。比如按钮按下、卡片抽离、元素离场。  
+`easeOutBack` 很常见于元素进入后略微超过目标再回弹到位，比如弹窗、侧栏、卡片出现。  
+`easeInOutBack` 则在开始和结束两端都带一点过冲，适合强调感较强的组件切换。
+
+Back 非常适合“可交互对象”，因为它能传达反馈感、弹性和生命力。但如果用于正文文本、大面积频繁转场，可能会显得轻佻。
+
+### **9. Elastic 家族：像弹簧一样震荡回归**
+
+Elastic 是比 Back 更夸张的版本，它不是轻微过冲，而是多次震荡。由来就是弹簧、橡皮筋、拉伸后释放这类物理直觉。
+
+`easeInElastic` 会先出现不稳定的拉扯，再快速进入动作。  
+`easeOutElastic` 最常见，元素到达终点后会像弹簧一样回弹几次。  
+`easeInOutElastic` 则两端都很戏剧化，通常只适合展示型动画。
+
+Elastic 的使用场景一般比较克制。适合游戏化界面、庆祝反馈、点赞、收藏、奖章弹出、儿童产品、趣味组件。  
+它不适合严肃业务系统、金融产品、表单交互，因为会削弱稳定感和专业感。
+
+### **10. Bounce 家族：模拟重力落地后的反弹**
+
+Bounce 的由来就是球体下落并撞击地面的反弹。和 Elastic 不同，Bounce 更像“重力 + 接触地面”的离散弹跳，而不是弹簧震荡。
+
+`easeInBounce` 相当于把弹跳过程反过来，所以常见度不如 `easeOutBounce` 高。  
+`easeOutBounce` 是最典型的落地弹跳，适合奖励提示、徽章掉落、趣味通知出现。  
+`easeInOutBounce` 则适合完整的趣味转场，但使用频率通常不高。
+
+Bounce 很适合表达“轻松、玩味、庆祝、游戏化”。但它不适合高频操作和严肃内容，因为注意力占用太强。
+
+---
+
+### **怎么按场景选，而不是按名字选**
+
+如果你是在做普通 UI 产品，最常用的通常不是 30 个全上，而是集中在几类：
+
+- 日常界面过渡：`easeOutCubic`、`easeInOutCubic`、`easeOutQuad`、`easeInOutSine`
+- 元素进入：优先 `easeOut*`
+- 元素离开：优先 `easeIn*`
+- 同一个对象从 A 到 B 的完整移动：优先 `easeInOut*`
+- 需要轻微活力和反馈：`easeOutBack`
+- 需要趣味和装饰：`easeOutElastic`、`easeOutBounce`
+
+一个很实用的经验是：  
+进入动画，大多数时候用 `Out`；  
+离场动画，大多数时候用 `In`；  
+状态切换和位移动画，用 `InOut`。
+
+这是因为用户真正关注的是“东西最后怎么停下来”和“切换过程是否顺滑”，所以减速到位通常比起步更重要。
+
+### **如果按产品类型来分**
+
+工具型、效率型、后台型产品，更适合 Sine、Quad、Cubic、少量 Circ。因为这些曲线稳、克制、可重复。
+
+内容型和消费型产品，可以多用 Cubic、Quart、少量 Back，让交互更有活力。
+
+营销页、品牌页、展示页，可以大胆使用 Quart、Quint、Expo、Circ，配合大位移和大缩放，做出强烈节奏。
+
+游戏化、儿童化、活动页、庆祝反馈，则适合 Back、Elastic、Bounce。
+
+### **为什么很多团队最后只固定几条曲线**
+
+因为一致性比“每处都最优”更重要。实际设计系统里，团队通常不会真的维护 30 条常用曲线，而是只保留 3 到 6 条核心缓动：
+
+- 标准进入
+- 标准退出
+- 标准强调
+- 标准大位移
+- 标准趣味反馈
+
+这样做的好处是整个产品的运动语言统一，用户会觉得“这套界面是一个整体”。
+
+### **一个简单的记忆方法**
+
+Sine：最柔和  
+Quad / Cubic：最实用  
+Quart / Quint：更强调  
+Expo：最猛  
+Circ：更有空间惯性  
+Back：轻微过冲  
+Elastic：弹簧震荡  
+Bounce：落地反弹
+
+如果你只想先记住最有用的组合，那就是：
+
+- 通用首选：`easeOutCubic`
+- 完整切换：`easeInOutCubic`
+- 柔和过渡：`easeInOutSine`
+- 活泼反馈：`easeOutBack`
+- 趣味装饰：`easeOutBounce`
+
+### **实际建议**
+
+如果你的目标是做“专业、现代、耐看”的界面，优先从 Sine、Quad、Cubic 开始；如果你想增加个性，再少量引入 Back；Elastic 和 Bounce 更适合作为点缀，而不是主力。
+
+从你当前这个速查表页面来看，它最大的价值也正是这个：不是让你背函数公式，而是让你快速找到“视觉感觉”对应的曲线类型。公式只是实现方式，真正决定选型的是你想让用户感受到什么样的运动性格。
+  </script>
+
+  <script>
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatInlineMarkdown(text) {
+      let output = escapeHtml(text);
+      output = output.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      output = output.replace(/`([^`]+)`/g, "<code>$1</code>");
+      output = output.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      output = output.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      output = output.replace(/ {2}$/g, "<br>");
+      return output;
+    }
+
+    function markdownToHtml(markdown) {
+      const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+      const html = [];
+      let inUl = false;
+      let inOl = false;
+
+      const closeLists = () => {
+        if (inUl) {
+          html.push("</ul>");
+          inUl = false;
+        }
+        if (inOl) {
+          html.push("</ol>");
+          inOl = false;
+        }
+      };
+
+      lines.forEach((rawLine) => {
+        const line = rawLine.trim();
+        if (!line) {
+          closeLists();
+          return;
+        }
+
+        if (line === "---") {
+          closeLists();
+          html.push("<hr>");
+          return;
+        }
+        if (line.startsWith("### ")) {
+          closeLists();
+          html.push(`<h3>${formatInlineMarkdown(line.slice(4))}</h3>`);
+          return;
+        }
+        if (line.startsWith("## ")) {
+          closeLists();
+          html.push(`<h2>${formatInlineMarkdown(line.slice(3))}</h2>`);
+          return;
+        }
+        if (line.startsWith("# ")) {
+          closeLists();
+          html.push(`<h1>${formatInlineMarkdown(line.slice(2))}</h1>`);
+          return;
+        }
+
+        const ulMatch = line.match(/^- (.+)$/);
+        if (ulMatch) {
+          if (inOl) {
+            html.push("</ol>");
+            inOl = false;
+          }
+          if (!inUl) {
+            html.push("<ul>");
+            inUl = true;
+          }
+          html.push(`<li>${formatInlineMarkdown(ulMatch[1])}</li>`);
+          return;
+        }
+
+        const olMatch = line.match(/^\d+\. (.+)$/);
+        if (olMatch) {
+          if (inUl) {
+            html.push("</ul>");
+            inUl = false;
+          }
+          if (!inOl) {
+            html.push("<ol>");
+            inOl = true;
+          }
+          html.push(`<li>${formatInlineMarkdown(olMatch[1])}</li>`);
+          return;
+        }
+
+        closeLists();
+        html.push(`<p>${formatInlineMarkdown(line)}</p>`);
+      });
+
+      closeLists();
+      return html.join("");
+    }
+
+    const mdSource = document.getElementById("mdSource");
+    const content = document.getElementById("content");
+    content.innerHTML = markdownToHtml(mdSource.textContent.trim());
+  </script>
+</body>
+</html>

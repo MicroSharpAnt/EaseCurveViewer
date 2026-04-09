@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>缓动曲线查看器</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>缓动曲线查看器</h1>
+    <p>点击任意曲线，查看运动效果、曲线图和常见使用场景。</p>
+    <details class="intro-details">
+      <summary>查看详细说明（可折叠）</summary>
+      <div class="intro-details-content">
+        <iframe id="introDetailsFrame" src="./intro-details.html" title="详细说明"></iframe>
+      </div>
+    </details>
+  </header>
+
+  <main class="layout">
+    <aside class="panel list-panel">
+      <div class="list-header">
+        <h2>曲线列表</h2>
+        <span id="curveCount" class="tag">0</span>
+      </div>
+      <div id="curveList" class="curve-list" aria-label="缓动曲线列表"></div>
+    </aside>
+
+    <section class="panel detail-panel">
+      <div class="detail-head">
+        <h2 id="curveName">-</h2>
+        <code id="curveFormula">-</code>
+      </div>
+
+      <div class="chart-wrap">
+        <svg id="mainChart" viewBox="0 0 320 220" role="img" aria-label="缓动曲线图">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z"></path>
+            </marker>
+          </defs>
+          <line x1="36" y1="184" x2="284" y2="184" class="axis" marker-end="url(#arrow)"></line>
+          <line x1="36" y1="184" x2="36" y2="24" class="axis" marker-end="url(#arrow)"></line>
+          <text x="290" y="193" class="axis-label">t</text>
+          <text x="24" y="18" class="axis-label">f(t)</text>
+          <path id="mainCurvePath" d="" class="curve-path"></path>
+          <line id="cursorVLine" x1="36" y1="184" x2="36" y2="184" class="cursor-guide"></line>
+          <line id="cursorHLine" x1="36" y1="184" x2="36" y2="184" class="cursor-guide"></line>
+          <circle id="curveCursor" cx="36" cy="184" r="4.5" class="curve-cursor"></circle>
+          <text id="curveYValue" x="42" y="172" class="cursor-value">f(t)=0.000</text>
+        </svg>
+      </div>
+
+      <div class="demo-controls">
+        <label>
+          时长
+          <input id="durationRange" type="range" min="300" max="3000" step="100" value="1200" />
+          <span id="durationLabel">1200ms</span>
+        </label>
+        <button id="playBtn" type="button">播放动画</button>
+      </div>
+      <div class="timeline-controls">
+        <label>
+          时间轴
+          <input id="timelineRange" type="range" min="0" max="1000" step="1" value="0" />
+        </label>
+        <span id="timelineLabel">t=0.000 (0ms)</span>
+      </div>
+      <div class="range-controls">
+        <label>
+          缩放最小
+          <input id="sizeMinInput" type="number" min="0" max="3" step="0.05" value="0.00" />
+        </label>
+        <label>
+          缩放最大
+          <input id="sizeMaxInput" type="number" min="0" max="3" step="0.05" value="1.00" />
+        </label>
+        <label>
+          透明度最小
+          <input id="opacityMinInput" type="number" min="0" max="1" step="0.05" value="0.00" />
+        </label>
+        <label>
+          透明度最大
+          <input id="opacityMaxInput" type="number" min="0" max="1" step="0.05" value="1.00" />
+        </label>
+      </div>
+
+      <div class="demo-stage">
+        <div class="demo-row">
+          <div class="demo-row-title">位置效果</div>
+          <div class="demo-dual demo-dual-position">
+            <div class="demo-cell">
+              <div class="demo-cell-title">0% → 100%</div>
+              <div class="track">
+                <div id="positionDotForward" class="dot"></div>
+              </div>
+            </div>
+            <div class="demo-cell">
+              <div class="demo-cell-title">100% → 0%</div>
+              <div class="track">
+                <div id="positionDotBackward" class="dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-row">
+          <div class="demo-row-title">大小效果</div>
+          <div class="demo-dual">
+            <div class="demo-cell">
+              <div class="demo-cell-title">最小 → 最大</div>
+              <div class="preview-box-wrap">
+                <div id="sizeBoxGrow" class="demo-box">Size+</div>
+              </div>
+            </div>
+            <div class="demo-cell">
+              <div class="demo-cell-title">最大 → 最小</div>
+              <div class="preview-box-wrap">
+                <div id="sizeBoxShrink" class="demo-box">Size-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-row">
+          <div class="demo-row-title">透明度效果</div>
+          <div class="demo-dual">
+            <div class="demo-cell">
+              <div class="demo-cell-title">最小 → 最大</div>
+              <div class="preview-box-wrap">
+                <div id="opacityBoxGrow" class="demo-box demo-box-opacity">Alpha+</div>
+              </div>
+            </div>
+            <div class="demo-cell">
+              <div class="demo-cell-title">最大 → 最小</div>
+              <div class="preview-box-wrap">
+                <div id="opacityBoxFade" class="demo-box demo-box-opacity">Alpha-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="metrics" aria-live="polite">
+          <div class="metric-row">
+            <span class="metric-label">位置</span>
+            <span id="positionValue" class="metric-value">0px</span>
+            <div class="metric-bar"><div id="positionBar" class="metric-fill"></div></div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">大小</span>
+            <span id="sizeValue" class="metric-value">80px (1.00x)</span>
+            <div class="metric-bar"><div id="sizeBar" class="metric-fill"></div></div>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">不透明度</span>
+            <span id="opacityValue" class="metric-value">0.35</span>
+            <div class="metric-bar"><div id="opacityBar" class="metric-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="usage">
+        <h3>常见使用场景</h3>
+        <ul id="usageList"></ul>
+      </section>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
